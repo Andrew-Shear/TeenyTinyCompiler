@@ -4,9 +4,8 @@ The grammar for this language is very simple, as it has very few features, but i
 
 To run (run in main directory):
 
-`make all` -- compiles all .teeny files in /examples or in the main folder.
-
-Then all .teeny files will be executables. Enjoy!
+`./teeny.sh` -- compiles all .teeny files in /examples or in the main folder into executables.
+`./teeny.sh <filename>.teeny` -- compiles <filename>.teeny
 
 Other notable commands:
 
