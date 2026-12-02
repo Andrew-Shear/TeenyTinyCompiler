@@ -1,5 +1,7 @@
 program    ::= {statement}
-statement  ::= print | if | while | for | label | goto | let | input
+statement  ::= print | if | while | for | label | goto | let | input | function
+function   ::= "FUNCTON" ident "(" {argument ","} ")" nl {statement} "ENDFUNCTION" nl
+argument   ::= variable ident
 print      ::= "PRINT" comparison nl
 if         ::= "IF" comparison "THEN" nl {statement} {"ELSEIF" comparison "THEN" nl {statement}} [ELSE nl {statement}] "ENDIF" nl
 while      ::= "WHILE" comparison "REPEAT" nl {statement} "ENDWHILE" nl
