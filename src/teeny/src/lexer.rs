@@ -200,8 +200,27 @@ impl Lexer {
         ret
     }
 
-    fn read_number(&self) -> Token {
-        Token::EOF
+    fn read_number(&mut self) -> Token {
+        let start_pos = self.curr_index;
+        while self.curr_char.is_ascii_digit() {
+            self.next_char();
+        }
+
+        if self.curr_char != '.' {
+            let num: String = self.file[start_pos..self.curr_index].iter().collect();
+            return Token::INT(num.parse().unwrap());
+        }
+
+        self.next_char();
+        if !self.curr_char.is_ascii_digit() {
+            self.abort("Illegal character after decimal in number.");
+        }
+        while self.curr_char.is_ascii_digit() {
+            self.next_char();
+        }
+
+        let num: String = self.file[start_pos..self.curr_index].iter().collect();
+        Token::FLOAT(num.parse().unwrap())
     }
 
     fn read_symbol(&self) -> Token {
