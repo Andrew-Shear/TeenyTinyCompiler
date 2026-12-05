@@ -1,4 +1,3 @@
-use std::fs;
 use std::mem::discriminant;
 
 #[derive(Debug)]
@@ -67,18 +66,25 @@ impl PartialEq for Token {
 }
 
 impl Lexer {
-    pub fn create(path: &str) -> Lexer {
+    pub fn create(file: Vec<char>) -> Lexer {
         let mut l = Lexer{
-            file: fs::read_to_string(path).expect("Unable to read file.").chars().collect(),
+            file,
             curr_index: 0,
             line_number: 0,
             curr_char: ' '
         };
         if l.file.is_empty() {
-            panic!("File is empty.");
+            l.abort("File is empty.");
         }
         l.curr_char = l.file[0];
         l
+    }
+
+    // it "returns" a token because rust fucking sucks
+    fn abort(&self, message: &str) -> Token {
+        println!("ERROR AT LINE #{}:", self.line_number);
+        println!("{message}");
+        panic!();
     }
 
     fn next_char(&mut self) {
@@ -155,7 +161,7 @@ impl Lexer {
                     self.next_char();
                     Token::GTEQ
                 } else {
-                    panic!("expected !=, got !");
+                    self.abort("expected !=, got !")
                 }
             },
             '"' => {
@@ -168,7 +174,7 @@ impl Lexer {
                 } else if self.curr_char.is_ascii_alphabetic() {
                     self.read_symbol()
                 } else {
-                    panic!("unknown character: {}", self.curr_char);
+                    self.abort(format!("unknown character: {}", self.curr_char).as_str())
                 }
             }
         };
@@ -177,8 +183,21 @@ impl Lexer {
         ret
     }
 
-    fn read_string(&self) -> Token {
-        Token::EOF
+    fn read_string(&mut self) -> Token {
+        // curr_char is the first character of the string
+        let start_pos = self.curr_index;
+        while self.curr_char != '"' {
+            if self.curr_char == '\r' || self.curr_char == '\n' || self.curr_char == '\t' || self.curr_char == '\\' || self.curr_char == '%' {
+                self.abort("Illegal character in string.");
+            }
+            self.next_char();
+        }
+
+        // curr_char is a "
+        let ret = Token::STRING(self.file[start_pos..self.curr_index].iter().collect());
+        // parse the "
+        self.next_char();
+        ret
     }
 
     fn read_number(&self) -> Token {
