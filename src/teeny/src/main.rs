@@ -1,5 +1,10 @@
-use teeny::hello_world;
+use teeny::lexer::{Token, Lexer};
 
 fn main() {
-    hello_world();
+    let mut lexer = Lexer::create("test.teeny");
+    let mut tok = lexer.get_token();
+    while tok != Token::EOF {
+        println!("Token is: {tok:?}");
+        tok = lexer.get_token();
+    }
 }
