@@ -17,7 +17,6 @@
 6. Run ast check
 7. Run ast emit
 8. Write to file
-- On error: clean up excess
 
 ## lex.h
 - defines lexer struct
