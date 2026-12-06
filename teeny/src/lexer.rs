@@ -109,7 +109,6 @@ impl Lexer {
         while self.curr_char == ' ' ||
             self.curr_char == '\t' ||
             self.curr_char == '\r' {
-            self.curr_index += 1;
             self.next_char();
         }
 
@@ -159,7 +158,7 @@ impl Lexer {
             '!' => {
                 if self.peek() == '=' {
                     self.next_char();
-                    Token::GTEQ
+                    Token::NOTEQ
                 } else {
                     self.abort("expected !=, got !")
                 }
@@ -193,37 +192,40 @@ impl Lexer {
             self.next_char();
         }
 
-        // curr_char is a "
-        let ret = Token::STRING(self.file[start_pos..self.curr_index].iter().collect());
-        // parse the "
-        self.next_char();
-        ret
+        // curr_char is a ", which will be parsed by get_token
+        Token::STRING(self.file[start_pos..self.curr_index].iter().collect())
     }
 
     fn read_number(&mut self) -> Token {
         let start_pos = self.curr_index;
-        while self.curr_char.is_ascii_digit() {
+        while self.peek().is_ascii_digit() {
             self.next_char();
         }
 
-        if self.curr_char != '.' {
-            let num: String = self.file[start_pos..self.curr_index].iter().collect();
+        if self.peek() != '.' {
+            let num: String = self.file[start_pos..self.curr_index+1].iter().collect();
             return Token::INT(num.parse().unwrap());
         }
 
         self.next_char();
-        if !self.curr_char.is_ascii_digit() {
+        if !self.peek().is_ascii_digit() {
             self.abort("Illegal character after decimal in number.");
         }
-        while self.curr_char.is_ascii_digit() {
+        while self.peek().is_ascii_digit() {
             self.next_char();
         }
 
-        let num: String = self.file[start_pos..self.curr_index].iter().collect();
+        let num: String = self.file[start_pos..self.curr_index+1].iter().collect();
         Token::FLOAT(num.parse().unwrap())
     }
 
-    fn read_symbol(&self) -> Token {
-        Token::EOF
+    fn read_symbol(&mut self) -> Token {
+        let start_pos = self.curr_index;
+        while self.peek().is_ascii_alphanumeric() {
+            self.next_char();
+        }
+
+        let ret: String = self.file[start_pos..self.curr_index+1].iter().collect();
+        Token::IDENT(ret)
     }
 }
