@@ -215,7 +215,7 @@ void Lexer_readNumber(Lexer *lex, Token *t) {
 	// lex->curChar is the first character in the number.
 	long startPos = ftell(lex->source)-2;
 
-	while (isalnum(lex->nextChar)) {
+	while (isdigit(lex->nextChar)) {
 		Lexer_nextChar(lex);
 	}
 	t->type = NUMBERINT;
@@ -223,10 +223,10 @@ void Lexer_readNumber(Lexer *lex, Token *t) {
 	if (lex->nextChar == '.') {
 		// decimal
 		Lexer_nextChar(lex);
-		if (!isalnum(lex->nextChar)) {
+		if (!isdigit(lex->nextChar)) {
 			Lexer_abort(lex, t, "Illegal character after decimal in number.");
 		}
-		while (isalnum(lex->nextChar)) {
+		while (isdigit(lex->nextChar)) {
 			Lexer_nextChar(lex);
 		}
 		t->type = NUMBERFLOAT;
