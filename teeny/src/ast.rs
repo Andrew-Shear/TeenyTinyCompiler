@@ -64,4 +64,8 @@ impl AST {
             scopes: Vec::new()
         }
     }
+
+    // TODO
+    pub fn add(&self, node: ASTNode) {
+    }
 }

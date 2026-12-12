@@ -28,10 +28,11 @@ pub enum Keyword {
     ENDFUNCTION
 }
 
-#[derive(Debug)]
+#[derive(Debug, Default)]
 pub enum Token {
+    #[default]
     EOF,
-    NEWLNE,
+    NEWLINE,
 	EQ,
 	PLUS,
 	MINUS,
@@ -55,7 +56,7 @@ pub enum Token {
 pub struct Lexer {
     file: Vec<char>,
     curr_index: usize,
-    line_number: usize,
+    pub line_number: usize,
     curr_char: char
 }
 
@@ -129,7 +130,7 @@ impl Lexer {
             '\0' => Token::EOF,
             '\n' => {
                 self.line_number += 1;
-                Token::NEWLNE
+                Token::NEWLINE
             }
             '=' => {
                 if self.peek() == '=' {
