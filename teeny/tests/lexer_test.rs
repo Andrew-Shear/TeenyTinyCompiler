@@ -1,10 +1,19 @@
 use teeny::lexer::{Token, Lexer};
 
+fn test(symbols: &str, answers: &[Token]) {
+    let symb: Vec<char> = symbols.chars().collect();
+    let mut l = Lexer::create(&symb);
+
+    for tok in answers {
+        assert_eq!(*tok, l.get_token());
+    }
+}
+
 #[test]
 fn basic_test() {
     let symbols: Vec<char> = "+-=/*+ - = / *".chars().collect();
     let answers = [Token::PLUS, Token::MINUS, Token::EQ, Token::SLASH, Token::ASTERISK, Token::PLUS, Token::MINUS, Token::EQ, Token::SLASH, Token::ASTERISK];
-    let mut l = Lexer::create(symbols);
+    let mut l = Lexer::create(&symbols);
 
     for tok in answers {
         assert_eq!(tok, l.get_token());
@@ -15,7 +24,7 @@ fn basic_test() {
 fn number_test() {
     let symbols: Vec<char> = "1 2>3-5.35 66.7".chars().collect();
     let answers = [Token::INT(1), Token::INT(2), Token::GT, Token::INT(3), Token::MINUS, Token::FLOAT(5.35), Token::FLOAT(66.7)];
-    let mut l = Lexer::create(symbols);
+    let mut l = Lexer::create(&symbols);
 
     for tok in answers {
         let l_token = l.get_token();
@@ -39,8 +48,11 @@ fn number_test() {
 #[test]
 fn string_test() {
     let symbols: Vec<char> = "\"stringabc\"+-\" \" \"\"".chars().collect();
-    let answers = [Token::STRING(String::from("stringabc")), Token::PLUS, Token::MINUS, Token::STRING(String::from(" ")), Token::STRING(String::from(""))];
-    let mut l = Lexer::create(symbols);
+    let str1: Vec<char> = "stringabc".chars().collect();
+    let str2: Vec<char> = " ".chars().collect();
+    let str3: Vec<char> = "".chars().collect();
+    let answers = [Token::STRING(&str1), Token::PLUS, Token::MINUS, Token::STRING(&str2), Token::STRING(&str3)];
+    let mut l = Lexer::create(&symbols);
 
     for tok in answers {
         let l_token = l.get_token();
@@ -57,8 +69,11 @@ fn string_test() {
 #[test]
 fn symbol_test() {
     let symbols: Vec<char> = "abc+cde=dcf1 123".chars().collect();
-    let answers = [Token::IDENT(String::from("abc")), Token::PLUS, Token::IDENT(String::from("cde")), Token::EQ, Token::IDENT(String::from("dcf1")), Token::INT(123)];
-    let mut l = Lexer::create(symbols);
+    let str1: Vec<char> = "abc".chars().collect();
+    let str2: Vec<char> = "cde".chars().collect();
+    let str3: Vec<char> = "dcf1".chars().collect();
+    let answers = [Token::IDENT(&str1), Token::PLUS, Token::IDENT(&str2), Token::EQ, Token::IDENT(&str3), Token::INT(123)];
+    let mut l = Lexer::create(&symbols);
 
     for tok in answers {
         let l_token = l.get_token();
@@ -75,8 +90,11 @@ fn symbol_test() {
 #[test]
 fn complex_test() {
     let symbols: Vec<char> = "\"\"4.53a<<====6a\"abcy\"!=a>=".chars().collect();
-    let answers = [Token::STRING(String::from("")), Token::FLOAT(4.53), Token::IDENT(String::from("a")), Token::LT, Token::LTEQ, Token::EQEQ, Token::EQ, Token::INT(6), Token::IDENT(String::from("a")), Token::STRING(String::from("abcy")), Token::NOTEQ, Token::IDENT(String::from("a")), Token::GTEQ];
-    let mut l = Lexer::create(symbols);
+    let str1: Vec<char> = "".chars().collect();
+    let str2: Vec<char> = "a".chars().collect();
+    let str3: Vec<char> = "abcy".chars().collect();
+    let answers = [Token::STRING(&str1), Token::FLOAT(4.53), Token::IDENT(&str2), Token::LT, Token::LTEQ, Token::EQEQ, Token::EQ, Token::INT(6), Token::IDENT(&str2), Token::STRING(&str3), Token::NOTEQ, Token::IDENT(&str2), Token::GTEQ];
+    let mut l = Lexer::create(&symbols);
 
     for tok in answers {
         assert_eq!(tok, l.get_token());
@@ -87,7 +105,7 @@ fn complex_test() {
 #[should_panic]
 fn panics() {
     let symbols: Vec<char> = "4.abc".chars().collect();
-    let mut l = Lexer::create(symbols);
+    let mut l = Lexer::create(&symbols);
     l.get_token();
 }
 

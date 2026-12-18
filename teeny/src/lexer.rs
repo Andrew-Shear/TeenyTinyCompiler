@@ -1,35 +1,7 @@
 use std::mem::discriminant;
 
-#[derive(Debug)]
-pub enum Keyword {
-	LABEL,
-	GOTO,
-	PRINT,
-	INPUT,
-	LET,
-	IF,
-	THEN,
-	ELSEIF,
-	ELSE,
-	ENDIF,
-	WHILE,
-	REPEAT,
-	ENDWHILE,
-	FOR,
-	TO,
-	ENDFOR,
-	INT,
-	FLOAT,
-    STRING,
-	BOOL,
-	TRUE,
-	FALSE,
-    FUNCTION,
-    ENDFUNCTION
-}
-
 #[derive(Debug, Default)]
-pub enum Token {
+pub enum Token<'a> {
     #[default]
     EOF,
     NEWLINE,
@@ -48,26 +20,49 @@ pub enum Token {
 	RIGHTPAREN,
     INT(isize),
     FLOAT(f32),
-    STRING(String),
-    IDENT(String),
-    KEYWORD(Keyword),
+    STRING(&'a[char]),
+    IDENT(&'a[char]),
+	LABEL,
+	GOTO,
+	PRINT,
+	INPUT,
+	LET,
+	IF,
+	THEN,
+	ELSEIF,
+	ELSE,
+	ENDIF,
+	WHILE,
+	REPEAT,
+	ENDWHILE,
+	FOR,
+	TO,
+	ENDFOR,
+	INTK,
+	FLOATK,
+    STRINGK,
+	BOOLK,
+	TRUE,
+	FALSE,
+    FUNCTION,
+    ENDFUNCTION
 }
 
-pub struct Lexer {
-    file: Vec<char>,
+pub struct Lexer<'a> {
+    file: &'a [char],
     curr_index: usize,
     pub line_number: usize,
     curr_char: char
 }
 
-impl PartialEq for Token {
+impl PartialEq for Token<'_> {
     fn eq(&self, other: &Self) -> bool {
         discriminant(self) == discriminant(other)
     }
 }
 
-impl Lexer {
-    pub fn create(file: Vec<char>) -> Lexer {
+impl<'a> Lexer<'a> {
+    pub fn create(file: &'a [char]) -> Self {
         let mut l = Lexer{
             file,
             curr_index: 0,
@@ -77,12 +72,12 @@ impl Lexer {
         if l.file.is_empty() {
             l.abort("File is empty.");
         }
+
         l.curr_char = l.file[0];
         l
     }
 
-    // it "returns" a token because rust fucking sucks
-    fn abort(&self, message: &str) -> Token {
+    fn abort(&self, message: &str) -> ! {
         println!("ERROR AT LINE #{}:", self.line_number);
         println!("{message}");
         panic!();
@@ -106,7 +101,7 @@ impl Lexer {
         self.file[self.curr_index+1]
     }
 
-    pub fn get_token(&mut self) -> Token {
+    pub fn get_token(&mut self) -> Token<'a> {
         while self.curr_char == ' ' ||
             self.curr_char == '\t' ||
             self.curr_char == '\r' {
@@ -120,44 +115,73 @@ impl Lexer {
             }
         }
 
-        let ret = match self.curr_char {
-            '+' => Token::PLUS,
-            '-' => Token::MINUS,
-            '*' => Token::ASTERISK,
-            '/' => Token::SLASH,
-            '(' => Token::LEFTPAREN,
-            ')' => Token::RIGHTPAREN,
-            '\0' => Token::EOF,
+        match self.curr_char {
+            '+' => {
+                self.next_char();
+                Token::PLUS
+            },
+            '-' => {
+                self.next_char();
+                Token::MINUS
+            },
+            '*' => {
+                self.next_char();
+                Token::ASTERISK
+            },
+            '/' => {
+                self.next_char();
+                Token::SLASH
+            },
+            '(' => {
+                self.next_char();
+                Token::LEFTPAREN
+            },
+            ')' => {
+                self.next_char();
+                Token::RIGHTPAREN
+            },
+            '\0' => {
+                self.next_char();
+                Token::EOF
+            },
             '\n' => {
                 self.line_number += 1;
+                self.next_char();
                 Token::NEWLINE
             }
             '=' => {
                 if self.peek() == '=' {
                     self.next_char();
+                    self.next_char();
                     Token::EQEQ
                 } else {
+                    self.next_char();
                     Token::EQ
                 }
             },
             '>' => {
                 if self.peek() == '=' {
                     self.next_char();
+                    self.next_char();
                     Token::GTEQ
                 } else {
+                    self.next_char();
                     Token::GT
                 }
             },
             '<' => {
                 if self.peek() == '=' {
                     self.next_char();
+                    self.next_char();
                     Token::LTEQ
                 } else {
+                    self.next_char();
                     Token::LT
                 }
             },
             '!' => {
                 if self.peek() == '=' {
+                    self.next_char();
                     self.next_char();
                     Token::NOTEQ
                 } else {
@@ -177,13 +201,10 @@ impl Lexer {
                     self.abort(format!("unknown character: {}", self.curr_char).as_str())
                 }
             }
-        };
-
-        self.next_char();
-        ret
+        }
     }
 
-    fn read_string(&mut self) -> Token {
+    fn read_string(&mut self) -> Token<'a> {
         // curr_char is the first character of the string
         let start_pos = self.curr_index;
         while self.curr_char != '"' {
@@ -194,17 +215,19 @@ impl Lexer {
         }
 
         // curr_char is a ", which will be parsed by get_token
-        Token::STRING(self.file[start_pos..self.curr_index].iter().collect())
+        self.next_char();
+        Token::STRING(&self.file[start_pos..self.curr_index-1])
     }
 
-    fn read_number(&mut self) -> Token {
+    fn read_number(&mut self) -> Token<'a> {
         let start_pos = self.curr_index;
         while self.peek().is_ascii_digit() {
             self.next_char();
         }
 
         if self.peek() != '.' {
-            let num: String = self.file[start_pos..self.curr_index+1].iter().collect();
+            self.next_char();
+            let num: String = self.file[start_pos..self.curr_index].iter().collect();
             return Token::INT(num.parse().unwrap());
         }
 
@@ -216,17 +239,19 @@ impl Lexer {
             self.next_char();
         }
 
-        let num: String = self.file[start_pos..self.curr_index+1].iter().collect();
+        self.next_char();
+        let num: String = self.file[start_pos..self.curr_index].iter().collect();
         Token::FLOAT(num.parse().unwrap())
     }
 
-    fn read_symbol(&mut self) -> Token {
+    fn read_symbol(&mut self) -> Token<'a> {
         let start_pos = self.curr_index;
         while self.peek().is_ascii_alphanumeric() {
             self.next_char();
         }
 
-        let ret: String = self.file[start_pos..self.curr_index+1].iter().collect();
+        self.next_char();
+        let ret = &self.file[start_pos..self.curr_index];
         Token::IDENT(ret)
     }
 }

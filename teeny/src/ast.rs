@@ -8,21 +8,27 @@ pub enum ASTType {
     STRING
 }
 
-pub struct ASTNode {
-    token: Token,
+pub struct ASTNode<'a> {
+    pub token: Token<'a>,
     line_number: usize,
-    children: Vec<ASTNode>,
+    children: Vec<ASTNode<'a>>,
     eval_type: ASTType
 }
 
-impl ASTNode {
-    pub fn create(token: Token, line_number: usize, eval_type: ASTType) -> ASTNode {
-        ASTNode {
-            token,
+impl<'a> ASTNode<'a> {
+    pub fn create(token: Token<'a>, line_number: usize, eval_type: ASTType) -> ASTNode<'a> {
+        let mut node = ASTNode {
+            token: Token::EOF,
             line_number,
             eval_type,
             children: Vec::new()
-        }
+        };
+        node.token = token;
+        node
+    }
+
+    pub fn add(&mut self, node: ASTNode<'a>) {
+        self.children.push(node);
     }
 }
 
@@ -48,24 +54,28 @@ impl Scope {
     }
 }
 
-pub struct AST {
+pub struct AST<'a> {
     global_variables: Vec<Variable>,
-    statements: Vec<ASTNode>,
+    statements: Vec<ASTNode<'a>>,
     scopes: Vec<Scope>,
     labels: Vec<String>
 }
 
-impl AST {
-    pub fn create() -> AST {
+impl<'a> AST<'a> {
+    pub fn create(
+        global_variables: Vec<Variable>,
+        statements: Vec<ASTNode<'a>>,
+        scopes: Vec<Scope>,
+        labels: Vec<String>) -> Self {
         AST {
-            global_variables: Vec::new(),
-            statements: Vec::new(),
-            labels: Vec::new(),
-            scopes: Vec::new()
+            global_variables,
+            statements,
+            labels,
+            scopes
         }
     }
 
-    // TODO
     pub fn add(&self, node: ASTNode) {
+        todo!();
     }
 }
