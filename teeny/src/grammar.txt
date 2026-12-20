@@ -8,8 +8,8 @@ while      ::= "WHILE" comparison "REPEAT" nl {statement} "ENDWHILE" nl
 for        ::= "FOR" ["INT" || "FLOAT"] ident "=" expression "TO" expression "REPEAT" nl {statement} "ENDFOR" nl
 label      ::= "LABEL" ident nl
 goto       ::= "GOTO" ident nl
-let        ::= "LET" variable ident "=" comparison nl
-input      ::= "INPUT" variable ident nl
+let        ::= "LET" {variable} ident "=" comparison nl
+input      ::= "INPUT" {variable} ident nl
 comparison ::= "TRUE" | "FALSE" | (expression {("==" | "!=" | ">" | ">=" | "<" | "<=") expression})
 expression ::= ["("] term [( "-" | "+" ) expression] [")"]
 term       ::= unary {( "/" | "*" ) unary}
@@ -28,9 +28,9 @@ while      ::= statement.children = comparison, {statement}
 for        ::= statement.children = IDENT, expression, expression, {statement}
 label      ::= statement.children = IDENT
 goto       ::= statement.children = IDENT
-let        ::= statement.children = IDENT, expression
-input      ::= statement.children = IDENT
-function   ::= statement.children = IDENT, {ARGUMENT}
+let        ::= statement.children = {variable}, IDENT, expression
+input      ::= statement.children = {variable}, IDENT
+function   ::= statement.children = IDENT, {argument}
 argument   ::= statement.children = IDENT
 
 //  if comparison->token->text is a comparison operator:

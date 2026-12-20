@@ -18,6 +18,7 @@ pub enum Token<'a> {
 	GTEQ,
 	LEFTPAREN,
 	RIGHTPAREN,
+    COMMA,
     INT(isize),
     FLOAT(f32),
     STRING(&'a[char]),

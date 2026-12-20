@@ -1,5 +1,7 @@
 use crate::lexer::*;
+use std::collections::HashMap;
 
+#[derive(Clone,PartialEq)]
 pub enum ASTType {
     STATEMENT,
     INT,
@@ -32,50 +34,45 @@ impl<'a> ASTNode<'a> {
     }
 }
 
-pub struct Variable {
-    name: String,
-    eval_type: ASTType,
+pub struct Variable<'a> {
+    pub eval_type: ASTType,
+    pub scope: &'a[char]
 }
 
-impl Variable {
-    pub fn create(name: String, eval_type: ASTType) -> Variable {
-        Variable { name, eval_type }
+impl<'a> Variable<'a> {
+    pub fn create(eval_type: ASTType, scope: &'a[char]) -> Variable<'a> {
+        Variable { eval_type, scope }
     }
 }
 
-pub struct Scope {
-    name: String,
-    variables: Vec<Variable>
-}
-
-impl Scope {
-    pub fn create(name: String) -> Scope {
-        Scope { name, variables: Vec::new() }
-    }
-}
 
 pub struct AST<'a> {
-    global_variables: Vec<Variable>,
+    pub symbols: HashMap<&'a[char], Variable<'a>>,
     statements: Vec<ASTNode<'a>>,
-    scopes: Vec<Scope>,
     labels: Vec<String>
 }
 
 impl<'a> AST<'a> {
-    pub fn create(
-        global_variables: Vec<Variable>,
-        statements: Vec<ASTNode<'a>>,
-        scopes: Vec<Scope>,
-        labels: Vec<String>) -> Self {
+    pub fn create() -> Self {
         AST {
-            global_variables,
-            statements,
-            labels,
-            scopes
+            statements: Vec::new(),
+            labels: Vec::new(),
+            symbols: HashMap::new()
         }
     }
 
-    pub fn add(&self, node: ASTNode) {
-        todo!();
+    pub fn add(&mut self, node: ASTNode<'a>) {
+        self.statements.push(node);
     }
+    /*
+    pub fn create(
+        statements: Vec<ASTNode<'a>>,
+        symbols: HashMap<&'a[char], Variable<'a>>,
+        labels: Vec<String>) -> Self {
+        AST {
+            statements,
+            labels,
+            symbols
+        }
+    }*/
 }
