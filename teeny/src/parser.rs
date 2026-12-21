@@ -58,8 +58,13 @@ impl<'a> Parser<'a> {
         }
 
         while !self.is_at_end() {
-            let statement = self.statement();
-            self.ast.add(statement);
+            if self.curr_token == Token::FUNCTION {
+                let f = self.function_s();
+                self.ast.add(f);
+            } else {
+                let s = self.statement();
+                self.ast.add(s);
+            }
         }
 
         for label in &self.labels_gotoed {

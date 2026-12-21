@@ -1,21 +1,27 @@
-program    ::= {statement}
-statement  ::= print | if | while | for | label | goto | let | input | function
+() = grouping
+| = logical or
+[] = zero or one
+{} = 0 or more
+X+ = 1 or more of X
+
+program    ::= {statement | function}
+statement  ::= print | if | while | for | label | goto | let | input
 function   ::= "FUNCTON" ident "(" {argument ","} ")" nl {statement} "ENDFUNCTION" nl
 argument   ::= variable ident
 print      ::= "PRINT" comparison nl
 if         ::= "IF" comparison "THEN" nl {statement} {"ELSEIF" comparison "THEN" nl {statement}} [ELSE nl {statement}] "ENDIF" nl
 while      ::= "WHILE" comparison "REPEAT" nl {statement} "ENDWHILE" nl
-for        ::= "FOR" ["INT" || "FLOAT"] ident "=" expression "TO" expression "REPEAT" nl {statement} "ENDFOR" nl
+for        ::= "FOR" ("INT" | "FLOAT") ident "=" expression "TO" expression "REPEAT" nl {statement} "ENDFOR" nl
 label      ::= "LABEL" ident nl
 goto       ::= "GOTO" ident nl
-let        ::= "LET" {variable} ident "=" comparison nl
-input      ::= "INPUT" {variable} ident nl
+let        ::= "LET" [variable] ident "=" comparison nl
+input      ::= "INPUT" [variable] ident nl
 comparison ::= "TRUE" | "FALSE" | (expression {("==" | "!=" | ">" | ">=" | "<" | "<=") expression})
 expression ::= ["("] term [( "-" | "+" ) expression] [")"]
 term       ::= unary {( "/" | "*" ) unary}
 unary      ::= ["+" | "-"] primary
 primary    ::= number | string | ident
-variable   ::= ["INT" | "FLOAT" | "BOOL" | "STRING"]
+variable   ::= "INT" | "FLOAT" | "BOOL" | "STRING"
 nl         ::= '\n'+
 
 
