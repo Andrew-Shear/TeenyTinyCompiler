@@ -1,6 +1,8 @@
-// write tests
+// TODO update scope as I parse through
+// TODO write tests
 use crate::lexer::*;
-use crate::ast::{ASTNode, AST, ASTType, Variable};
+use crate::symboltable::*;
+use crate::ast::{ASTNode, AST, ASTType};
 use std::collections::HashSet;
 
 pub struct Parser<'a> {
@@ -10,12 +12,11 @@ pub struct Parser<'a> {
     labels_declared: HashSet<String>,
     labels_gotoed: Vec<String>,
     ast: AST<'a>,
-    scope: &'a[char],
-    global_scope: &'a[char]
+    scope: SymbolTable<'a>
 }
 
 impl<'a> Parser<'a> {
-    pub fn create(file: &'a [char], global_scope: &'a [char]) -> Self {
+    pub fn create(file: &'a [char]) -> Self {
         let lex = Lexer::create(file);
         let mut p = Parser{
             lex,
@@ -24,8 +25,7 @@ impl<'a> Parser<'a> {
             labels_declared: HashSet::new(),
             labels_gotoed: Vec::new(),
             ast: AST::create(),
-            global_scope,
-            scope: global_scope
+            scope: SymbolTable::create(None)
         };
         p.next_token();
         p.next_token();
@@ -119,10 +119,10 @@ impl<'a> Parser<'a> {
                     self.abort("Expected a variable in foor loop declaration.");
                 };
 
-                if !self.ast.symbols.contains_key(name) {
+                if !self.scope.contains(name) {
                     self.abort("Attemped to declare a new variable without declaring a type.");
                 }
-                 self.ast.symbols.get(name).unwrap().eval_type.clone()
+                 self.scope.get(name).unwrap().clone()
             },
             Some(var) => {
                 // new variable
@@ -135,12 +135,12 @@ impl<'a> Parser<'a> {
                     self.abort("Non-IDENT token found inside variable (??)");
                 };
 
-                if !self.ast.symbols.contains_key(name) {
+                if !self.scope.contains(name) {
                     // TODO: bug/feature here: variable names cannot be reused (stupid)
                     self.abort("Attempted to re-declare an existing variable.");
                 }
 
-                self.ast.symbols.insert(name, Variable::create(var.clone(), self.scope));
+                self.scope.insert(name, var.clone());
                 statement.add(var_node);
                 var
             }
@@ -244,7 +244,6 @@ impl<'a> Parser<'a> {
     }
 
     fn function_s(&mut self) -> ASTNode<'a> {
-        // TODO: update scope as I parse through this
         self.nl();
         todo!();
     }

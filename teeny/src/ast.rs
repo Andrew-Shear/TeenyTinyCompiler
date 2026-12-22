@@ -1,5 +1,4 @@
 use crate::lexer::*;
-use std::collections::HashMap;
 
 #[derive(Clone,PartialEq)]
 pub enum ASTType {
@@ -34,20 +33,10 @@ impl<'a> ASTNode<'a> {
     }
 }
 
-pub struct Variable<'a> {
-    pub eval_type: ASTType,
-    pub scope: &'a[char]
-}
 
-impl<'a> Variable<'a> {
-    pub fn create(eval_type: ASTType, scope: &'a[char]) -> Variable<'a> {
-        Variable { eval_type, scope }
-    }
-}
 
 
 pub struct AST<'a> {
-    pub symbols: HashMap<&'a[char], Variable<'a>>,
     statements: Vec<ASTNode<'a>>,
     labels: Vec<String>
 }
@@ -57,22 +46,10 @@ impl<'a> AST<'a> {
         AST {
             statements: Vec::new(),
             labels: Vec::new(),
-            symbols: HashMap::new()
         }
     }
 
     pub fn add(&mut self, node: ASTNode<'a>) {
         self.statements.push(node);
     }
-    /*
-    pub fn create(
-        statements: Vec<ASTNode<'a>>,
-        symbols: HashMap<&'a[char], Variable<'a>>,
-        labels: Vec<String>) -> Self {
-        AST {
-            statements,
-            labels,
-            symbols
-        }
-    }*/
 }
